@@ -33,11 +33,11 @@ def check_api(url):
 
     return {
         "status_code": status_code, 
-        "response_time": response_time,
+        "response_time": round(response_time, 2),
         "url": url
         }
 
-def classify_status(status):
+def classify_status(status) -> str:
     if status == 200:
         return "Healthy"  
     elif status in [500, 503]:
@@ -53,7 +53,7 @@ def classify_status(status):
     else:
         return "Unhealthy"
 
-def classify_performance(response_time):
+def classify_performance(response_time) -> str:
     if response_time < 200:
         return "Fast"
     elif response_time < 500:
@@ -63,6 +63,11 @@ def classify_performance(response_time):
     else:
         return "Critical"
 
+
+def calculate_uptime(total_checks, healthy_checks) ->float:
+    if total_checks == 0:
+        return 0.00
+    return round((healthy_checks / total_checks) * 100, 2)
 
 
 while True:
@@ -106,15 +111,14 @@ while True:
                       "url": result['url'], 
                        "status_code": result['status_code'],
                        "Health Status": health_status,
-                       "response_time": result['response_time'], 
+                       "response_time": result['response_time'],
                        "Performance Status": performance_status,
                        "timestamp": timestamp}
         monitoring_history.append(record)
     
     for record in monitoring_history:
-            print(f"{record['timestamp']} - {record['service']} ({record['url']}): Status Code: {record['status_code']}, Response Time: {record['response_time']:.2f} ms, Health Status: {record['Health Status']}, Performance Status: {record['Performance Status']}")
+            print(f"{record['timestamp']} - {record['service']} ({record['url']}): Status Code: {record['status_code']}, Response Time: {record['response_time']} ms, Health Status: {record['Health Status']}, Performance Status: {record['Performance Status']}")
     print("-" * 80)
-    print("Summary:")
     print(f"Healthy: {healthy}")
     print(f"Unhealthy: {unhealthy}")
     print(f"Unreachable: {unreachable}")
