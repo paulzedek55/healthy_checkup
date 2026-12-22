@@ -1,14 +1,8 @@
 import requests
 import time
 from datetime import datetime
-
-#services to monitor
-services = {
-    "Google": "https://www.google.com",
-    "GitHub": "https://github.com",
-    "Music API": "http://127.0.0.1:8000/health",
-    "Invalid API": "http://127.0.0.1:8000/invalid"
-}
+from app.services import services
+from app.logging_config import logging
 
 monitoring_history = []
 
@@ -20,16 +14,22 @@ def check_api(url):
     try:
         response = requests.get(url, timeout=5)
         status_code = response.status_code
+        logging.info("API request completed: %s", url)
 
     except requests.exceptions.Timeout:
         status_code = "Timeout"
+        logging.warning("API request timed out: %s", url)
     except requests.exceptions.ConnectionError:
         status_code = "Connection Error"
+        logging.error("API request failed due to connection error: %s", url)
     except requests.exceptions.RequestException:
         status_code = "Request Error"
+        logging.error("API request failed due to an unexpected error: %s", url)
     
     end_time = time.perf_counter()
     response_time = (end_time - start_time) * 1000  # Convert to milliseconds
+
+    logging.info("Response time for %s: %.2f ms", url, response_time)
 
     return {
         "status_code": status_code, 
@@ -150,5 +150,3 @@ def main():
 
         time.sleep(10)  # Wait for 10 seconds before the next check
 
-if __name__ == "__main__":
-    main()
